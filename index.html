@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith Staff</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .version {
+            font-size: 12px;
+            color: #666;
+            background: #1a1a1a;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .download-btn {
+            background: #4682b4;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .download-btn:hover {
+            background: #5a9fd4;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        #grid-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 100px 20px 40px 20px;
+        }
+
+        .trail-square {
+            position: fixed;
+            width: 88px;
+            height: 88px;
+            background: rgba(255, 215, 0, 0.4);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 1;
+            transition: opacity 0.3s ease-out;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: normal;
+        }
+
+        textarea {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-size: 16px;
+            color: #fff;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #2a2a2a;
+            border-color: #555;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            padding: 12px 20px;
+            border-radius: 6px;
+            display: none;
+            z-index: 1000;
+        }
+
+        #categoryOutput {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 60px;
+            font-family: monospace;
+            word-wrap: break-word;
+        }
+
+        #channelOutput {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 60px;
+            font-family: monospace;
+            word-wrap: break-word;
+        }
+
+        .category-section {
+            margin-top: 40px;
+        }
+
+        .script-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .script-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .script-code {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 14px;
+            word-wrap: break-word;
+            margin-bottom: 10px;
+            color: #aaa;
+        }
+
+        .copy-script-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px 20px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .copy-script-btn:hover {
+            background: #2a2a2a;
+            border-color: #555;
+        }
+
+        .menu-section {
+            margin-top: 0;
+        }
+
+        .menu-button {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu-button:hover {
+            background: #2a2a2a;
+            border-color: #ffd700;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            font-size: 16px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 15px;
+                height: 50px;
+            }
+
+            .logo {
+                font-size: 16px;
+            }
+
+            .version {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 70px 15px 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            textarea {
+                font-size: 14px;
+                padding: 12px;
+                min-height: 100px;
+            }
+
+            button {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .script-card {
+                padding: 15px;
+            }
+
+            .script-title {
+                font-size: 16px;
+                margin-bottom: 12px;
+            }
+
+            .script-code {
+                font-size: 12px;
+                padding: 12px;
+            }
+
+            .copy-script-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .menu-button {
+                padding: 15px;
+                font-size: 14px;
+            }
+
+            input[type="text"] {
+                font-size: 14px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            Zenith Staff
+            <span class="version">v2.0</span>
+        </div>
+        <div class="nav-links">
+            <a onclick="showSection('conversor')">Fonte</a>
+            <a onclick="showSection('categorias')">Categorias</a>
+            <a onclick="showSection('canais')">Canais</a>
+            <a onclick="showSection('menu')" style="color: #ffd700;">Menu</a>
+        </div>
+    </div>
+
+    <canvas id="grid-canvas"></canvas>
+    
+    <div class="container">
+        <!-- Seção Conversor -->
+        <div id="conversor" class="section active">
+            <h1>Zenith Staff</h1>
+            
+            <textarea id="input" placeholder="Digite seu texto aqui..."></textarea>
+            
+            <textarea id="output" placeholder="Texto convertido aparecerá aqui..." readonly></textarea>
+            
+            <div class="buttons">
+                <button onclick="copyText()">Copiar</button>
+                <button onclick="clearText()">Limpar</button>
+            </div>
+        </div>
+
+        <div class="category-section section" id="categorias-section">
+            <h1>Categorias</h1>
+            
+            <textarea id="categoryInput" placeholder="Digite o texto da categoria aqui..."></textarea>
+            
+            <div id="categoryOutput"></div>
+            
+            <div class="buttons">
+                <button onclick="copyCategory()">Copiar Categoria</button>
+                <button onclick="clearCategory()">Limpar</button>
+            </div>
+        </div>
+
+        <div class="category-section section" id="canais-section">
+            <h1>Canais</h1>
+            
+            <input type="text" id="emojiInput" placeholder="Emoji">
+            
+            <textarea id="channelInput" placeholder="Digite o título do canal aqui..."></textarea>
+            
+            <div id="channelOutput"></div>
+            
+            <div class="buttons">
+                <button onclick="copyChannel()">Copiar Canal</button>
+                <button onclick="clearChannel()">Limpar</button>
+            </div>
+        </div>
+
+        <div class="menu-section section" id="menu-section">
+            <div class="menu-button" onclick="showSection('scripts')">Scripts by Zenith</div>
+        </div>
+
+        <div class="category-section section" id="scripts-section">
+            <div class="script-card">
+                <div class="script-title">Zenith - PvP</div>
+                <div class="script-code">loadstring(game:HttpGet("https://pastefy.app/Obpt47zM/raw"))()</div>
+                <button class="copy-script-btn" onclick="copyScript(0)">Copiar Loadstring</button>
+            </div>
+
+            <div class="script-card">
+                <div class="script-title">Zenith v8</div>
+                <div class="script-code">loadstring(game:HttpGet("https://pastefy.app/H2J1WaMu/raw"))()</div>
+                <button class="copy-script-btn" onclick="copyScript(1)">Copiar Loadstring</button>
+            </div>
+
+            <div class="script-card">
+                <div class="script-title">Zenith x Toby</div>
+                <div class="script-code">loadstring(game:HttpGet("https://pastefy.app/Oggn06rO/raw"))()</div>
+                <button class="copy-script-btn" onclick="copyScript(2)">Copiar Loadstring</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Copiado!</div>
+
+    <script>
+        // Navigation System
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            if (sectionName === 'conversor') {
+                document.getElementById('conversor').classList.add('active');
+            } else if (sectionName === 'categorias') {
+                document.getElementById('categorias-section').classList.add('active');
+            } else if (sectionName === 'canais') {
+                document.getElementById('canais-section').classList.add('active');
+            } else if (sectionName === 'menu') {
+                document.getElementById('menu-section').classList.add('active');
+            } else if (sectionName === 'scripts') {
+                document.getElementById('scripts-section').classList.add('active');
+            }
+        }
+
+        // Grid and Mouse Trail System
+        const canvas = document.getElementById('grid-canvas');
+        const ctx = canvas.getContext('2d');
+        let mouseX = -200;
+        let mouseY = -200;
+        let holes = [];
+        let lastGridX = -1;
+        let lastGridY = -1;
+        let currentGridX = -1;
+        let currentGridY = -1;
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            generateHoles();
+        }
+        
+        function generateHoles() {
+            holes = [];
+            const gridSize = 90;
+            const cols = Math.ceil(canvas.width / gridSize);
+            const rows = Math.ceil(canvas.height / gridSize);
+            
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    if (Math.random() < 0.3) {
+                        holes.push({
+                            x: i * gridSize,
+                            y: j * gridSize,
+                            size: gridSize,
+                            wasInside: false
+                        });
+                    }
+                }
+            }
+        }
+        
+        function isInsideHole(gridX, gridY) {
+            for (let hole of holes) {
+                if (gridX === hole.x && gridY === hole.y) {
+                    return hole;
+                }
+            }
+            return null;
+        }
+        
+        function createTrailSquare(x, y) {
+            const square = document.createElement('div');
+            square.className = 'trail-square';
+            square.style.left = (x + 1) + 'px';
+            square.style.top = (y + 1) + 'px';
+            document.body.appendChild(square);
+            
+            // Force reflow to ensure transition works
+            square.offsetHeight;
+            
+            setTimeout(() => {
+                square.style.opacity = '0';
+            }, 50);
+            
+            setTimeout(() => {
+                if (square.parentNode) {
+                    document.body.removeChild(square);
+                }
+            }, 350);
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 1;
+            const gridSize = 90;
+            
+            for (let x = 0; x <= canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y <= canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw holes
+            ctx.fillStyle = '#000';
+            holes.forEach(hole => {
+                ctx.fillRect(hole.x + 1, hole.y + 1, hole.size - 2, hole.size - 2);
+            });
+            
+            // Calculate snapped position (closest grid cell)
+            const snappedX = Math.floor(mouseX / gridSize) * gridSize;
+            const snappedY = Math.floor(mouseY / gridSize) * gridSize;
+            
+            // Check if changed grid cell and create trail
+            if ((snappedX !== lastGridX || snappedY !== lastGridY) && lastGridX !== -1 && lastGridY !== -1) {
+                // Create trail square at previous position if it wasn't a hole
+                if (!isInsideHole(lastGridX, lastGridY)) {
+                    createTrailSquare(lastGridX, lastGridY);
+                }
+            }
+            
+            // Update last position
+            if (snappedX >= 0 && snappedY >= 0) {
+                lastGridX = snappedX;
+                lastGridY = snappedY;
+            }
+            
+            // Draw mouse square at current position (always, even in holes)
+            if (snappedX >= 0 && snappedY >= 0) {
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.7)';
+                ctx.fillRect(snappedX + 1, snappedY + 1, gridSize - 2, gridSize - 2);
+            }
+            
+            requestAnimationFrame(draw);
+        }
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        draw();
+
+        // Original converter code
+        const boldMap = {
+            'A':'𝗔','B':'𝗕','C':'𝗖','D':'𝗗','E':'𝗘','F':'𝗙','G':'𝗚','H':'𝗛','I':'𝗜','J':'𝗝',
+            'K':'𝗞','L':'𝗟','M':'𝗠','N':'𝗡','O':'𝗢','P':'𝗣','Q':'𝗤','R':'𝗥','S':'𝗦','T':'𝗧',
+            'U':'𝗨','V':'𝗩','W':'𝗪','X':'𝗫','Y':'𝗬','Z':'𝗭',
+            'a':'𝗮','b':'𝗯','c':'𝗰','d':'𝗱','e':'𝗲','f':'𝗳','g':'𝗴','h':'𝗵','i':'𝗶','j':'𝗷',
+            'k':'𝗸','l':'𝗹','m':'𝗺','n':'𝗻','o':'𝗼','p':'𝗽','q':'𝗾','r':'𝗿','s':'𝘀','t':'𝘁',
+            'u':'𝘂','v':'𝘃','w':'𝘄','x':'𝘅','y':'𝘆','z':'𝘇',
+            '0':'𝟬','1':'𝟭','2':'𝟮','3':'𝟯','4':'𝟰','5':'𝟱','6':'𝟲','7':'𝟳','8':'𝟴','9':'𝟵'
+        };
+
+        function convert(text) {
+            return text.split('').map(char => boldMap[char] || char).join('');
+        }
+
+        document.getElementById('input').addEventListener('input', function() {
+            document.getElementById('output').value = convert(this.value);
+        });
+
+        function copyText() {
+            const output = document.getElementById('output');
+            if (output.value) {
+                output.select();
+                document.execCommand('copy');
+                
+                const notification = document.getElementById('notification');
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function clearText() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').value = '';
+        }
+
+        document.getElementById('categoryInput').addEventListener('input', function() {
+            const text = convert(this.value);
+            const formatted = `──────▸⎾${text}⏌◂───────`;
+            document.getElementById('categoryOutput').textContent = formatted;
+        });
+
+        function copyCategory() {
+            const output = document.getElementById('categoryOutput').textContent;
+            if (output && output !== '──────▸⎾⏌◂───────') {
+                const textarea = document.createElement('textarea');
+                textarea.value = output;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                const notification = document.getElementById('notification');
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function updateChannel() {
+            const emoji = document.getElementById('emojiInput').value;
+            const text = convert(document.getElementById('channelInput').value);
+            const formatted = emoji ? `${emoji}│${text}` : text;
+            document.getElementById('channelOutput').textContent = formatted;
+        }
+
+        document.getElementById('emojiInput').addEventListener('input', updateChannel);
+        document.getElementById('channelInput').addEventListener('input', updateChannel);
+
+        function copyChannel() {
+            const output = document.getElementById('channelOutput').textContent;
+            if (output) {
+                const textarea = document.createElement('textarea');
+                textarea.value = output;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                
+                const notification = document.getElementById('notification');
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function clearCategory() {
+            document.getElementById('categoryInput').value = '';
+            document.getElementById('categoryOutput').textContent = '';
+        }
+
+        function clearChannel() {
+            document.getElementById('emojiInput').value = '';
+            document.getElementById('channelInput').value = '';
+            document.getElementById('channelOutput').textContent = '';
+        }
+
+        function copyScript(index) {
+            const scripts = [
+                'loadstring(game:HttpGet("https://pastefy.app/Obpt47zM/raw"))()',
+                'loadstring(game:HttpGet("https://pastefy.app/H2J1WaMu/raw"))()',
+                'loadstring(game:HttpGet("https://pastefy.app/Oggn06rO/raw"))()'
+            ];
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = scripts[index];
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
